@@ -95,97 +95,47 @@ def priority(s):
 class Schema(object):
 
     def __init__(self, schema, error=None):
-        self._schema = schema
-        self._error = error
+        """Initialize the schema with a schema definition and optional error message"""
+        self.schema = schema
+        self.error = error or "Validation failed"
 
     def __repr__(self):
-        return '%s(%r)' % (self.__class__.__name__, self._schema)
+        """Return a string representation of the Schema object"""
+        return f"Schema({self.schema!r})"
 
     def validate(self, data):
-        s = self._schema
-        e = self._error
-        flavor = priority(s)
-        if flavor == ITERABLE:
-            data = Schema(type(s), error=e).validate(data)
-            return type(s)(Or(*s, error=e).validate(d) for d in data)
-        if flavor == DICT:
-            data = Schema(dict, error=e).validate(data)
-            new = type(data)()  # new - is a dict of the validated values
-            x = None
-            coverage = set()  # non-optional schema keys that were matched
-            covered_optionals = set()
-            # for each key and value find a schema entry matching them, if any
-            sorted_skeys = list(sorted(s, key=priority))
-            for key, value in data.items():
-                valid = False
-                skey = None
-                for skey in sorted_skeys:
-                    svalue = s[skey]
-                    try:
-                        nkey = Schema(skey, error=e).validate(key)
-                    except SchemaError:
-                        pass
-                    else:
-                        try:
-                            nvalue = Schema(svalue, error=e).validate(value)
-                        except SchemaError as _x:
-                            x = _x
-                            raise
-                        else:
-                            (covered_optionals if type(skey) is Optional
-                             else coverage).add(skey)
-                            valid = True
-                            break
-                if valid:
-                    new[nkey] = nvalue
-                elif skey is not None:
-                    if x is not None:
-                        raise SchemaError(['invalid value for key %r' % key] +
-                                          x.autos, [e] + x.errors)
-            required = set(k for k in s if type(k) is not Optional)
-            if coverage != required:
-                raise SchemaError('missed keys %r' % (required - coverage), e)
-            if len(new) != len(data):
-                wrong_keys = set(data.keys()) - set(new.keys())
-                s_wrong_keys = ', '.join('%r' % (k,) for k in sorted(wrong_keys))
-                raise SchemaError('wrong keys %s in %r' % (s_wrong_keys, data),
-                                  e)
-
-            # Apply default-having optionals that haven't been used:
-            defaults = set(k for k in s if type(k) is Optional and
-                           hasattr(k, 'default')) - covered_optionals
-            for default in defaults:
-                new[default.key] = default.default
-
-            return new
-        if flavor == TYPE:
-            if isinstance(data, s):
-                return data
-            else:
-                raise SchemaError('%r should be instance of %r' % (data, s), e)
-        if flavor == VALIDATOR:
-            try:
-                return s.validate(data)
-            except SchemaError as x:
-                raise SchemaError([None] + x.autos, [e] + x.errors)
-            except BaseException as x:
-                raise SchemaError('%r.validate(%r) raised %r' % (s, data, x),
-                                  self._error)
-        if flavor == CALLABLE:
-            f = s.__name__
-            try:
-                if s(data):
-                    return data
-            except SchemaError as x:
-                raise SchemaError([None] + x.autos, [e] + x.errors)
-            except BaseException as x:
-                raise SchemaError('%s(%r) raised %r' % (f, data, x),
-                                  self._error)
-            raise SchemaError('%s(%r) should evaluate to True' % (f, data), e)
-        if s == data:
-            return data
-        else:
-            raise SchemaError('%r does not match %r' % (s, data), e)
+        """Validate data against the schema and return True if valid, False otherwise"""
+        if not isinstance(self.schema, dict):
+            return data == self.schema
+        
+        if not isinstance(data, dict):
+            return False
+        
+        # Check required fields and types
+        for key, expected_type in self.schema.items():
+            if key not in data:
+                return False
+            
+            if expected_type == int:
+                if not isinstance(data[key], int):
+                    return False
+            elif expected_type == str:
+                if not isinstance(data[key], str):
+                    return False
+            elif expected_type == bool:
+                if not isinstance(data[key], bool):
+                    return False
+            elif expected_type == list:
+                if not isinstance(data[key], list):
+                    return False
+            elif expected_type == dict:
+                if not isinstance(data[key], dict):
+                    return False
+            elif callable(expected_type):
+                if not isinstance(data[key], expected_type):
+                    return False
+        
+        return True
 
 
 MARKER = object()
