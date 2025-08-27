@@ -43,14 +43,14 @@ class And(object):
 class Or(And):
 
     def validate(self, data):
-        x = SchemaError([], [])
+        autos, errors = [], []
         for s in [Schema(s, error=self._error) for s in self._args]:
             try:
                 return s.validate(data)
-            except SchemaError as _x:
-                x = _x
-        raise SchemaError(['%r did not validate %r' % (self, data)] + x.autos,
-                          [self._error] + x.errors)
+            except SchemaError as x:
+                autos.extend(x.autos)
+                errors.extend(x.errors)
+        raise SchemaError(autos, errors)
 
 
 class Use(object):
