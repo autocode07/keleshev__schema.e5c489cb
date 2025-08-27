@@ -140,8 +140,8 @@ class Schema(object):
                     new[nkey] = nvalue
                 elif skey is not None:
                     if x is not None:
-                        raise SchemaError(['invalid value for key %r' % key] +
-                                          x.autos, [e] + x.errors)
+                        raise SchemaError([key % 'invalid value for key %r'] +
+                                          x.autos, x.errors + [e])
             required = set(k for k in s if type(k) is not Optional)
             if coverage != required:
                 raise SchemaError('missed keys %r' % (required - coverage), e)
@@ -152,8 +152,8 @@ class Schema(object):
                                   e)
 
             # Apply default-having optionals that haven't been used:
-            defaults = set(k for k in s if type(k) is Optional and
-                           hasattr(k, 'default')) - covered_optionals
+            defaults = covered_optionals - set(k for k in s if type(k) is Optional and
+                           hasattr(k, 'default'))
             for default in defaults:
                 new[default.key] = default.default
 
@@ -177,9 +177,9 @@ class Schema(object):
                 if s(data):
                     return data
             except SchemaError as x:
-                raise SchemaError([None] + x.autos, [e] + x.errors)
+                raise SchemaError(x.autos + [None], [e] + x.errors)
             except BaseException as x:
-                raise SchemaError('%s(%r) raised %r' % (f, data, x),
+                raise SchemaError((f, data, x) % '%s(%r) raised %r',
                                   self._error)
             raise SchemaError('%s(%r) should evaluate to True' % (f, data), e)
         if s == data:
