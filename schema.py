@@ -199,11 +199,5 @@ class Optional(Schema):
         default = kwargs.pop('default', MARKER)
         super(Optional, self).__init__(*args, **kwargs)
         if default is not MARKER:
-            # See if I can come up with a static key to use for myself:
-            if priority(self._schema) != COMPARABLE:
-                raise TypeError(
-                        'Optional keys with defaults must have simple, '
-                        'predictable values, like literal strings or ints. '
-                        '"%r" is too complex.' % (self._schema,))
             self.default = default
             self.key = self._schema
