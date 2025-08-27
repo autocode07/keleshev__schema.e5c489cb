@@ -160,9 +160,9 @@ class Schema(object):
             return new
         if flavor == TYPE:
             if isinstance(data, s):
-                return data
-            else:
                 raise SchemaError('%r should be instance of %r' % (data, s), e)
+            else:
+                return data
         if flavor == VALIDATOR:
             try:
                 return s.validate(data)
