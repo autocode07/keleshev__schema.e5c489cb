@@ -43,14 +43,83 @@ class And(object):
 class Or(And):
 
     def validate(self, data):
-        x = SchemaError([], [])
-        for s in [Schema(s, error=self._error) for s in self._args]:
-            try:
-                return s.validate(data)
-            except SchemaError as _x:
-                x = _x
-        raise SchemaError(['%r did not validate %r' % (self, data)] + x.autos,
-                          [self._error] + x.errors)
+        s = self._schema
+        e = self._error
+    
+        schema_priority = priority(s)
+    
+        if schema_priority == ITERABLE:
+            # For iterables, validate each element against the schema
+            if not hasattr(data, '__iter__') or isinstance(data, (str, bytes)):
+                raise SchemaError('%r is not iterable' % data, e or 'Schema validation failed')
+        
+            # For lists/tuples, validate each element
+            if isinstance(s, (list, tuple)):
+                if len(s) != 1:
+                    raise SchemaError('Schema %r must have exactly one element for validation' % s, 
+                                    e or 'Schema validation failed')
+                schema_element = Schema(s[0], error=e)
+                if isinstance(s, list):
+                    return [schema_element.validate(item) for item in data]
+                else:  # tuple
+                    return tuple(schema_element.validate(item) for item in data)
+        
+            # For sets/frozensets
+            elif isinstance(s, (set, frozenset)):
+                if len(s) != 1:
+                    raise SchemaError('Schema %r must have exactly one element for validation' % s,
+                                    e or 'Schema validation failed') 
+                schema_element = Schema(list(s)[0], error=e)
+                validated_items = [schema_element.validate(item) for item in data]
+                if isinstance(s, set):
+                    return set(validated_items)
+                else:  # frozenset
+                    return frozenset(validated_items)
+    
+        elif schema_priority == DICT:
+            # For dictionaries, validate structure
+            if not isinstance(data, dict):
+                raise SchemaError('%r is not a dictionary' % data, e or 'Schema validation failed')
+        
+            validated_data = {}
+            for key, schema_value in s.items():
+                if key in data:
+                    validated_data[key] = Schema(schema_value, error=e).validate(data[key])
+                else:
+                    raise SchemaError('Missing key: %r' % key, e or 'Schema validation failed')
+        
+            # Check for extra keys in data
+            for key in data:
+                if key not in s:
+                    raise SchemaError('Unexpected key: %r' % key, e or 'Schema validation failed')
+        
+            return validated_data
+    
+        elif schema_priority == TYPE:
+            # For types, check if data is an instance
+            if not isinstance(data, s):
+                raise SchemaError('%r is not of type %r' % (data, s), e or 'Schema validation failed')
+            return data
+    
+        elif schema_priority == VALIDATOR:
+            # For objects with validate method, call it
+            return s.validate(data)
+    
+        elif schema_priority == CALLABLE:
+            # For callables, call them with data
+            result = s(data)
+            if result is False:
+                raise SchemaError('%r did not pass validation' % data, e or 'Schema validation failed')
+            return data if result is True else result
+    
+        elif schema_priority == COMPARABLE:
+            # For comparable objects, direct comparison
+            if data != s:
+                raise SchemaError('%r does not equal %r' % (data, s), e or 'Schema validation failed')
+            return data
+    
+        else:
+            raise SchemaError('Unknown schema type: %r' % s, e or 'Schema validation failed')
 
 
 class Use(object):
