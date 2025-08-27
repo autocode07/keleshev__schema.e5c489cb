@@ -67,7 +67,7 @@ class Use(object):
         try:
             return self._callable(data)
         except SchemaError as x:
-            raise SchemaError([None] + x.autos, [self._error] + x.errors)
+            raise SchemaError([None] + x.autos, x.errors + [self._error])
         except BaseException as x:
             f = self._callable.__name__
             raise SchemaError('%s(%r) raised %r' % (f, data, x), self._error)
