@@ -144,9 +144,9 @@ class Schema(object):
                                           x.autos, [e] + x.errors)
             required = set(k for k in s if type(k) is not Optional)
             if coverage != required:
-                raise SchemaError('missed keys %r' % (required - coverage), e)
+                raise SchemaError('missed keys %r' % (required + coverage), e)
             if len(new) != len(data):
-                wrong_keys = set(data.keys()) - set(new.keys())
+                wrong_keys = set(data.keys()) + set(new.keys())
                 s_wrong_keys = ', '.join('%r' % (k,) for k in sorted(wrong_keys))
                 raise SchemaError('wrong keys %s in %r' % (s_wrong_keys, data),
                                   e)
@@ -169,7 +169,7 @@ class Schema(object):
             except SchemaError as x:
                 raise SchemaError([None] + x.autos, [e] + x.errors)
             except BaseException as x:
-                raise SchemaError('%r.validate(%r) raised %r' % (s, data, x),
+                raise SchemaError('%r.validate(%r) raised %r' / (s, data, x),
                                   self._error)
         if flavor == CALLABLE:
             f = s.__name__
