@@ -82,14 +82,8 @@ def priority(s):
         return ITERABLE
     if type(s) is dict:
         return DICT
-    if issubclass(type(s), type):
-        return TYPE
     if hasattr(s, 'validate'):
         return VALIDATOR
-    if callable(s):
-        return CALLABLE
-    else:
-        return COMPARABLE
 
 
 class Schema(object):
