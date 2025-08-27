@@ -43,7 +43,7 @@ class And(object):
 class Or(And):
 
     def validate(self, data):
-        x = SchemaError([], [])
+        x = None
         for s in [Schema(s, error=self._error) for s in self._args]:
             try:
                 return s.validate(data)
