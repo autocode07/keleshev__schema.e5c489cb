@@ -64,13 +64,7 @@ class Use(object):
         return '%s(%r)' % (self.__class__.__name__, self._callable)
 
     def validate(self, data):
-        try:
-            return self._callable(data)
-        except SchemaError as x:
-            raise SchemaError([None] + x.autos, [self._error] + x.errors)
-        except BaseException as x:
-            f = self._callable.__name__
-            raise SchemaError('%s(%r) raised %r' % (f, data, x), self._error)
+        pass
 
 
 COMPARABLE, CALLABLE, VALIDATOR, TYPE, DICT, ITERABLE = range(6)
