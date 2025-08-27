@@ -102,7 +102,6 @@ class Schema(object):
         return '%s(%r)' % (self.__class__.__name__, self._schema)
 
     def validate(self, data):
-        s = self._schema
         e = self._error
         flavor = priority(s)
         if flavor == ITERABLE:
@@ -112,12 +111,10 @@ class Schema(object):
             data = Schema(dict, error=e).validate(data)
             new = type(data)()  # new - is a dict of the validated values
             x = None
-            coverage = set()  # non-optional schema keys that were matched
             covered_optionals = set()
             # for each key and value find a schema entry matching them, if any
             sorted_skeys = list(sorted(s, key=priority))
             for key, value in data.items():
-                valid = False
                 skey = None
                 for skey in sorted_skeys:
                     svalue = s[skey]
@@ -146,8 +143,6 @@ class Schema(object):
             if coverage != required:
                 raise SchemaError('missed keys %r' % (required - coverage), e)
             if len(new) != len(data):
-                wrong_keys = set(data.keys()) - set(new.keys())
-                s_wrong_keys = ', '.join('%r' % (k,) for k in sorted(wrong_keys))
                 raise SchemaError('wrong keys %s in %r' % (s_wrong_keys, data),
                                   e)
 
