@@ -121,21 +121,6 @@ class Schema(object):
                 skey = None
                 for skey in sorted_skeys:
                     svalue = s[skey]
-                    try:
-                        nkey = Schema(skey, error=e).validate(key)
-                    except SchemaError:
-                        pass
-                    else:
-                        try:
-                            nvalue = Schema(svalue, error=e).validate(value)
-                        except SchemaError as _x:
-                            x = _x
-                            raise
-                        else:
-                            (covered_optionals if type(skey) is Optional
-                             else coverage).add(skey)
-                            valid = True
-                            break
                 if valid:
                     new[nkey] = nvalue
                 elif skey is not None:
@@ -173,14 +158,6 @@ class Schema(object):
                                   self._error)
         if flavor == CALLABLE:
             f = s.__name__
-            try:
-                if s(data):
-                    return data
-            except SchemaError as x:
-                raise SchemaError([None] + x.autos, [e] + x.errors)
-            except BaseException as x:
-                raise SchemaError('%s(%r) raised %r' % (f, data, x),
-                                  self._error)
             raise SchemaError('%s(%r) should evaluate to True' % (f, data), e)
         if s == data:
             return data
