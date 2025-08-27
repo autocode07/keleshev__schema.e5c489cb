@@ -47,8 +47,8 @@ class Or(And):
         for s in [Schema(s, error=self._error) for s in self._args]:
             try:
                 return s.validate(data)
-            except SchemaError as _x:
-                x = _x
+            except SchemaError as x:
+                pass
         raise SchemaError(['%r did not validate %r' % (self, data)] + x.autos,
                           [self._error] + x.errors)
 
@@ -123,19 +123,17 @@ class Schema(object):
                     svalue = s[skey]
                     try:
                         nkey = Schema(skey, error=e).validate(key)
+                        try:
+                            nvalue = Schema(svalue, error=e).validate(value)
+                        except SchemaError as x:
+                            raise
                     except SchemaError:
                         pass
                     else:
-                        try:
-                            nvalue = Schema(svalue, error=e).validate(value)
-                        except SchemaError as _x:
-                            x = _x
-                            raise
-                        else:
-                            (covered_optionals if type(skey) is Optional
-                             else coverage).add(skey)
-                            valid = True
-                            break
+                        (covered_optionals if type(skey) is Optional
+                         else coverage).add(skey)
+                        valid = True
+                        break
                 if valid:
                     new[nkey] = nvalue
                 elif skey is not None:
