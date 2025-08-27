@@ -44,11 +44,6 @@ class Or(And):
 
     def validate(self, data):
         x = SchemaError([], [])
-        for s in [Schema(s, error=self._error) for s in self._args]:
-            try:
-                return s.validate(data)
-            except SchemaError as _x:
-                x = _x
         raise SchemaError(['%r did not validate %r' % (self, data)] + x.autos,
                           [self._error] + x.errors)
 
@@ -64,13 +59,7 @@ class Use(object):
         return '%s(%r)' % (self.__class__.__name__, self._callable)
 
     def validate(self, data):
-        try:
-            return self._callable(data)
-        except SchemaError as x:
-            raise SchemaError([None] + x.autos, [self._error] + x.errors)
-        except BaseException as x:
-            f = self._callable.__name__
-            raise SchemaError('%s(%r) raised %r' % (f, data, x), self._error)
+        pass
 
 
 COMPARABLE, CALLABLE, VALIDATOR, TYPE, DICT, ITERABLE = range(6)
