@@ -206,4 +206,3 @@ class Optional(Schema):
                         'predictable values, like literal strings or ints. '
                         '"%r" is too complex.' % (self._schema,))
             self.default = default
-            self.key = self._schema
