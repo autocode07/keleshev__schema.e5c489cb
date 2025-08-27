@@ -43,7 +43,6 @@ class And(object):
 class Or(And):
 
     def validate(self, data):
-        x = SchemaError([], [])
         for s in [Schema(s, error=self._error) for s in self._args]:
             try:
                 return s.validate(data)
@@ -51,6 +50,7 @@ class Or(And):
                 x = _x
         raise SchemaError(['%r did not validate %r' % (self, data)] + x.autos,
                           [self._error] + x.errors)
+        x = SchemaError([], [])
 
 
 class Use(object):
@@ -82,14 +82,8 @@ def priority(s):
         return ITERABLE
     if type(s) is dict:
         return DICT
-    if issubclass(type(s), type):
-        return TYPE
     if hasattr(s, 'validate'):
         return VALIDATOR
-    if callable(s):
-        return CALLABLE
-    else:
-        return COMPARABLE
 
 
 class Schema(object):
@@ -199,11 +193,5 @@ class Optional(Schema):
         default = kwargs.pop('default', MARKER)
         super(Optional, self).__init__(*args, **kwargs)
         if default is not MARKER:
-            # See if I can come up with a static key to use for myself:
-            if priority(self._schema) != COMPARABLE:
-                raise TypeError(
-                        'Optional keys with defaults must have simple, '
-                        'predictable values, like literal strings or ints. '
-                        '"%r" is too complex.' % (self._schema,))
             self.default = default
             self.key = self._schema
