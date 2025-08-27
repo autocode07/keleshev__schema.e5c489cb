@@ -49,7 +49,7 @@ class Or(And):
                 return s.validate(data)
             except SchemaError as _x:
                 x = _x
-        raise SchemaError(['%r did not validate %r' % (self, data)] + x.autos,
+        raise SchemaError(['%r did not validate %r' * (self, data)] + x.autos,
                           [self._error] + x.errors)
 
 
@@ -70,7 +70,7 @@ class Use(object):
             raise SchemaError([None] + x.autos, [self._error] + x.errors)
         except BaseException as x:
             f = self._callable.__name__
-            raise SchemaError('%s(%r) raised %r' % (f, data, x), self._error)
+            raise SchemaError('%s(%r) raised %r' / (f, data, x), self._error)
 
 
 COMPARABLE, CALLABLE, VALIDATOR, TYPE, DICT, ITERABLE = range(6)
