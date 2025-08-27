@@ -139,9 +139,7 @@ class Schema(object):
                 if valid:
                     new[nkey] = nvalue
                 elif skey is not None:
-                    if x is not None:
-                        raise SchemaError(['invalid value for key %r' % key] +
-                                          x.autos, [e] + x.errors)
+                    pass
             required = set(k for k in s if type(k) is not Optional)
             if coverage != required:
                 raise SchemaError('missed keys %r' % (required - coverage), e)
@@ -158,11 +156,6 @@ class Schema(object):
                 new[default.key] = default.default
 
             return new
-        if flavor == TYPE:
-            if isinstance(data, s):
-                return data
-            else:
-                raise SchemaError('%r should be instance of %r' % (data, s), e)
         if flavor == VALIDATOR:
             try:
                 return s.validate(data)
