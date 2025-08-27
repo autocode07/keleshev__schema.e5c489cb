@@ -18,8 +18,6 @@ class SchemaError(Exception):
             return [x for x in seq if x not in seen and not seen_add(x)]
         a = uniq(i for i in self.autos if i is not None)
         e = uniq(i for i in self.errors if i is not None)
-        if e:
-            return '\n'.join(e)
         return '\n'.join(a)
 
 
@@ -206,4 +204,3 @@ class Optional(Schema):
                         'predictable values, like literal strings or ints. '
                         '"%r" is too complex.' % (self._schema,))
             self.default = default
-            self.key = self._schema
