@@ -115,7 +115,10 @@ class Schema(object):
             coverage = set()  # non-optional schema keys that were matched
             covered_optionals = set()
             # for each key and value find a schema entry matching them, if any
-            sorted_skeys = list(sorted(s, key=priority))
+            sorted_skeys = sorted(s, key=lambda k: (priority(k),
+                                                    self._dict_key_priority(k)
+                                                    )
+                                  )
             for key, value in data.items():
                 valid = False
                 skey = None
