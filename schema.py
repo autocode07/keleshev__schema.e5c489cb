@@ -126,16 +126,32 @@ class Schema(object):
                     except SchemaError:
                         pass
                     else:
-                        try:
-                            nvalue = Schema(svalue, error=e).validate(value)
-                        except SchemaError as _x:
-                            x = _x
-                            raise
+                        if isinstance(skey, Forbidden):
+                            # As the content of the value makes little sense for
+                            # forbidden keys, we reverse its meaning:
+                            # we will only raise the SchemaErrorForbiddenKey
+                            # exception if the value does match, allowing for
+                            # excluding a key only if its value has a certain type,
+                            # and allowing Forbidden to work well in combination
+                            # with Optional.
+                            try:
+                                nvalue = Schema(svalue, error=e).validate(value)
+                            except SchemaError:
+                                continue
+                            raise SchemaForbiddenKeyError(
+                                    'Forbidden key encountered: %r in %r' %
+                                    (nkey, data), e)
                         else:
-                            (covered_optionals if type(skey) is Optional
-                             else coverage).add(skey)
-                            valid = True
-                            break
+                            try:
+                                nvalue = Schema(svalue, error=e).validate(value)
+                            except SchemaError as _x:
+                                x = _x
+                                raise
+                            else:
+                                (covered_optionals if type(skey) is Optional
+                                 else coverage).add(skey)
+                                valid = True
+                                break
                 if valid:
                     new[nkey] = nvalue
                 elif skey is not None:
