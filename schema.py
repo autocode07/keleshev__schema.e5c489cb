@@ -184,6 +184,9 @@ class Schema(object):
             raise SchemaError('%s(%r) should evaluate to True' % (f, data), e)
         if s == data:
             return data
+        if isinstance(s, Literal):
+            if s.schema == data:
+                return data
         else:
             raise SchemaError('%r does not match %r' % (s, data), e)
 
