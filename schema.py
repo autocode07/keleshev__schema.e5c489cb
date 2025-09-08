@@ -1,3 +1,7 @@
+from inspect import getargspec
+from functools import wraps
+
+
 __version__ = '0.3.1'
 
 
@@ -113,29 +117,25 @@ class Schema(object):
             new = type(data)()  # new - is a dict of the validated values
             x = None
             coverage = set()  # non-optional schema keys that were matched
-            covered_optionals = set()
             # for each key and value find a schema entry matching them, if any
-            sorted_skeys = list(sorted(s, key=priority))
             for key, value in data.items():
                 valid = False
                 skey = None
-                for skey in sorted_skeys:
+                for skey in sorted(s, key=priority):
                     svalue = s[skey]
                     try:
                         nkey = Schema(skey, error=e).validate(key)
-                    except SchemaError:
-                        pass
-                    else:
                         try:
                             nvalue = Schema(svalue, error=e).validate(value)
                         except SchemaError as _x:
                             x = _x
                             raise
-                        else:
-                            (covered_optionals if type(skey) is Optional
-                             else coverage).add(skey)
-                            valid = True
-                            break
+                    except SchemaError:
+                        pass
+                    else:
+                        coverage.add(skey)
+                        valid = True
+                        break
                 if valid:
                     new[nkey] = nvalue
                 elif skey is not None:
@@ -150,12 +150,6 @@ class Schema(object):
                 s_wrong_keys = ', '.join('%r' % (k,) for k in sorted(wrong_keys))
                 raise SchemaError('wrong keys %s in %r' % (s_wrong_keys, data),
                                   e)
-
-            # Apply default-having optionals that haven't been used:
-            defaults = set(k for k in s if type(k) is Optional and
-                           hasattr(k, 'default')) - covered_optionals
-            for default in defaults:
-                new[default.key] = default.default
 
             return new
         if flavor == TYPE:
