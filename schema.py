@@ -118,7 +118,6 @@ class Schema(object):
             sorted_skeys = list(sorted(s, key=priority))
             for key, value in data.items():
                 valid = False
-                skey = None
                 for skey in sorted_skeys:
                     svalue = s[skey]
                     try:
