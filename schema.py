@@ -13,9 +13,14 @@ class SchemaError(Exception):
     @property
     def code(self):
         def uniq(seq):
+            """TODO: Implement this function"""
             seen = set()
-            seen_add = seen.add
-            return [x for x in seq if x not in seen and not seen_add(x)]
+            result = []
+            for item in seq:
+                if item not in seen:
+                    seen.add(item)
+                    result.append(item)
+            return result
         a = uniq(i for i in self.autos if i is not None)
         e = uniq(i for i in self.errors if i is not None)
         if e:
