@@ -25,10 +25,9 @@ class SchemaError(Exception):
 
 class And(object):
 
-    def __init__(self, *args, **kw):
-        self._args = args
-        assert list(kw) in (['error'], [])
-        self._error = kw.get('error')
+    def __init__(self):
+        """TODO: Implement this function"""
+        pass
 
     def __repr__(self):
         return '%s(%s)' % (self.__class__.__name__,
