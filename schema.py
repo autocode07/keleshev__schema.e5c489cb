@@ -78,18 +78,17 @@ COMPARABLE, CALLABLE, VALIDATOR, TYPE, DICT, ITERABLE = range(6)
 
 def priority(s):
     """Return priority for a given object."""
-    if type(s) in (list, tuple, set, frozenset):
-        return ITERABLE
-    if type(s) is dict:
-        return DICT
-    if issubclass(type(s), type):
-        return TYPE
     if hasattr(s, 'validate'):
         return VALIDATOR
+    if type(s) in (type, type(None)):
+        return TYPE
+    if hasattr(s, 'keys'):
+        return DICT
+    if hasattr(s, '__iter__') and not isinstance(s, (str, bytes)):
+        return ITERABLE
     if callable(s):
         return CALLABLE
-    else:
-        return COMPARABLE
+    return COMPARABLE
 
 
 class Schema(object):
