@@ -56,7 +56,7 @@ class Or(And):
 class Use(object):
 
     def __init__(self, callable_, error=None):
-        assert callable(callable_)
+        """TODO: Implement this function"""
         self._callable = callable_
         self._error = error
 
