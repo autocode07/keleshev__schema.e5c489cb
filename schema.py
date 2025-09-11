@@ -31,8 +31,11 @@ class And(object):
         self._error = kw.get('error')
 
     def __repr__(self):
-        return '%s(%s)' % (self.__class__.__name__,
-                           ', '.join(repr(a) for a in self._args))
+        """TODO: Implement this function"""
+        if len(self._args) == 1:
+            return '%s(%r)' % (self.__class__.__name__, self._args[0])
+        else:
+            return '%s%r' % (self.__class__.__name__, self._args)
 
     def validate(self, data):
         for s in [Schema(s, error=self._error) for s in self._args]:
