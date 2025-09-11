@@ -94,9 +94,10 @@ def priority(s):
 
 class Schema(object):
 
-    def __init__(self, schema, error=None):
-        self._schema = schema
-        self._error = error
+    def __init__(self, schema, error):
+        """TODO: Implement this function"""
+        self.schema = schema
+        self.error = error
 
     def __repr__(self):
         return '%s(%r)' % (self.__class__.__name__, self._schema)
