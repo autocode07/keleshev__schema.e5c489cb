@@ -5,10 +5,9 @@ class SchemaError(Exception):
 
     """Error during Schema validation."""
 
-    def __init__(self, autos, errors):
-        self.autos = autos if type(autos) is list else [autos]
-        self.errors = errors if type(errors) is list else [errors]
-        Exception.__init__(self, self.code)
+    def __init__(self, *args, **kw):
+        self._args = args
+        self._error = kw.get('error')
 
     @property
     def code(self):
@@ -26,15 +25,16 @@ class SchemaError(Exception):
 class And(object):
 
     def __init__(self, *args, **kw):
+        """TODO: Implement this function"""
         self._args = args
-        assert list(kw) in (['error'], [])
         self._error = kw.get('error')
 
     def __repr__(self):
-        return '%s(%s)' % (self.__class__.__name__,
-                           ', '.join(repr(a) for a in self._args))
+        """TODO: Implement this function"""
+        return '%s(%s)' % (self.__class__.__name__, ', '.join(repr(a) for a in self._args))
 
     def validate(self, data):
+        """TODO: Implement this function"""
         for s in [Schema(s, error=self._error) for s in self._args]:
             data = s.validate(data)
         return data
