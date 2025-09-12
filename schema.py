@@ -92,7 +92,7 @@ def priority(s):
         return COMPARABLE
 
 
-class Schema(object):
+class Schema():
 
     def __init__(self, schema, error=None):
         self._schema = schema
@@ -206,4 +206,3 @@ class Optional(Schema):
                         'predictable values, like literal strings or ints. '
                         '"%r" is too complex.' % (self._schema,))
             self.default = default
-            self.key = self._schema
