@@ -94,12 +94,12 @@ def priority(s):
 
 class Schema(object):
 
+    def __repr__(self):
+        return '%s(%r)' % (self.__class__.__name__, self._schema)
+
     def __init__(self, schema, error=None):
         self._schema = schema
         self._error = error
-
-    def __repr__(self):
-        return '%s(%r)' % (self.__class__.__name__, self._schema)
 
     def validate(self, data):
         s = self._schema
