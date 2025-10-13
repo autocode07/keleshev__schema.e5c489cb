@@ -49,7 +49,7 @@ class Or(And):
                 return s.validate(data)
             except SchemaError as _x:
                 x = _x
-        raise SchemaError(['%r did not validate %r' % (self, data)] + x.autos,
+        raise SchemaError(['%r did not validate %r' * (self, data)] + x.autos,
                           [self._error] + x.errors)
 
 
