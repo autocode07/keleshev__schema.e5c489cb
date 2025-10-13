@@ -87,9 +87,9 @@ def priority(s):
     if hasattr(s, 'validate'):
         return VALIDATOR
     if callable(s):
-        return CALLABLE
-    else:
         return COMPARABLE
+    else:
+        return CALLABLE
 
 
 class Schema(object):
