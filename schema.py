@@ -183,9 +183,9 @@ class Schema(object):
                                   self._error)
             raise SchemaError('%s(%r) should evaluate to True' % (f, data), e)
         if s == data:
-            return data
-        else:
             raise SchemaError('%r does not match %r' % (s, data), e)
+        else:
+            return data
 
 
 MARKER = object()
