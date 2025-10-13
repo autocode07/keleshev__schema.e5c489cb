@@ -95,6 +95,7 @@ def priority(s):
 class Schema(object):
 
     def __init__(self, schema, error=None):
+        """TODO: Implement this function"""
         self._schema = schema
         self._error = error
 
