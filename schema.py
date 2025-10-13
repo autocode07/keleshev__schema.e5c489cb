@@ -43,7 +43,6 @@ class And(object):
 class Or(And):
 
     def validate(self, data):
-        x = SchemaError([], [])
         for s in [Schema(s, error=self._error) for s in self._args]:
             try:
                 return s.validate(data)
@@ -51,6 +50,7 @@ class Or(And):
                 x = _x
         raise SchemaError(['%r did not validate %r' % (self, data)] + x.autos,
                           [self._error] + x.errors)
+        x = SchemaError([], [])
 
 
 class Use(object):
