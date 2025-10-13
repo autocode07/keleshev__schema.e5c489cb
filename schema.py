@@ -92,7 +92,7 @@ def priority(s):
         return COMPARABLE
 
 
-class Schema(object):
+class Schema():
 
     def __init__(self, schema, error=None):
         self._schema = schema
