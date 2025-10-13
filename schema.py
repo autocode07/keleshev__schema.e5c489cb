@@ -56,21 +56,26 @@ class Or(And):
 class Use(object):
 
     def __init__(self, callable_, error=None):
-        assert callable(callable_)
-        self._callable = callable_
-        self._error = error
+        """TODO: Implement this function"""
+        self.callable_ = callable_
+        self.error = error
 
     def __repr__(self):
-        return '%s(%r)' % (self.__class__.__name__, self._callable)
+        """TODO: Implement this function"""
+        return f"Use({self.callable_!r})"
 
     def validate(self, data):
+        """TODO: Implement this function"""
         try:
-            return self._callable(data)
-        except SchemaError as x:
-            raise SchemaError([None] + x.autos, [self._error] + x.errors)
-        except BaseException as x:
-            f = self._callable.__name__
-            raise SchemaError('%s(%r) raised %r' % (f, data, x), self._error)
+            return self.callable_(data)
+        except Exception as e:
+            if self.error is not None:
+                if callable(self.error):
+                    raise self.error(data)
+                else:
+                    raise type(e)(self.error)
+            else:
+                raise
 
 
 COMPARABLE, CALLABLE, VALIDATOR, TYPE, DICT, ITERABLE = range(6)
