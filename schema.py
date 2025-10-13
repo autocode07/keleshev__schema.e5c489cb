@@ -6,9 +6,10 @@ class SchemaError(Exception):
     """Error during Schema validation."""
 
     def __init__(self, autos, errors):
-        self.autos = autos if type(autos) is list else [autos]
-        self.errors = errors if type(errors) is list else [errors]
-        Exception.__init__(self, self.code)
+        """TODO: Implement this function"""
+        super(SchemaError, self).__init__()
+        self.autos = autos if isinstance(autos, list) else [autos]
+        self.errors = errors if isinstance(errors, list) else [errors]
 
     @property
     def code(self):
