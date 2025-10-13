@@ -43,14 +43,11 @@ class And(object):
 class Or(And):
 
     def validate(self, data):
-        x = SchemaError([], [])
-        for s in [Schema(s, error=self._error) for s in self._args]:
-            try:
-                return s.validate(data)
-            except SchemaError as _x:
-                x = _x
-        raise SchemaError(['%r did not validate %r' % (self, data)] + x.autos,
-                          [self._error] + x.errors)
+        """TODO: Implement this function"""
+        for validator in self.validators:
+            if validator.validate(data):
+                return True
+        return False
 
 
 class Use(object):
